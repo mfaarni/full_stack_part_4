@@ -91,6 +91,48 @@ describe('addition of a new blog', () => {
   })
 })
 
+describe('deleting a blog', () => {
+  beforeEach(async () => {
+    await Blog.deleteMany({})
+    await Blog.insertMany(initialBlogs)
+  })
+
+  test('succeeds with status code 204', async () => {
+    const blogs = await Blog.find({})
+    await api.delete(`/api/blogs/${blogs[0].id}`).expect(204)
+  })
+
+  test('reduces the total number of blogs by one', async () => {
+    const blogs = await Blog.find({})
+    await api.delete(`/api/blogs/${blogs[0].id}`)
+
+    const blogsAtEnd = await Blog.find({})
+    assert.strictEqual(blogsAtEnd.length, initialBlogs.length - 1)
+  })
+})
+
+describe('updating a blog', () => {
+  beforeEach(async () => {
+    await Blog.deleteMany({})
+    await Blog.insertMany(initialBlogs)
+  })
+
+  test('succeeds with status code 200 and returns updated blog', async () => {
+    const blogs = await Blog.find({})
+    const blogToUpdate = blogs[0]
+
+    const updatedData = { likes: blogToUpdate.likes + 1 }
+
+    const response = await api
+      .put(`/api/blogs/${blogToUpdate.id}`)
+      .send(updatedData)
+      .expect(200)
+      .expect('Content-Type', /application\/json/)
+
+    assert.strictEqual(response.body.likes, blogToUpdate.likes + 1)
+  })
+})
+
 after(async () => {
   await mongoose.connection.close()
 })
