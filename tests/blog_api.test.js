@@ -1,9 +1,11 @@
 const { test, describe, before, beforeEach, after } = require('node:test')
 const assert = require('node:assert')
 const supertest = require('supertest')
+const bcrypt = require('bcrypt')
 const mongoose = require('mongoose')
 const app = require('../app')
 const Blog = require('../models/blog')
+const User = require('../models/user')
 
 const api = supertest(app)
 
@@ -51,7 +53,10 @@ describe('blogs are returned correctly', () => {
 describe('addition of a new blog', () => {
   beforeEach(async () => {
     await Blog.deleteMany({})
+    await User.deleteMany({})
     await Blog.insertMany(initialBlogs)
+    const passwordHash = await bcrypt.hash('sekret', 10)
+    await new User({ username: 'testuser', name: 'Test User', passwordHash }).save()
   })
 
   test('a valid blog can be added', async () => {

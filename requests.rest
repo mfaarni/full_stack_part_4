@@ -1,6 +1,13 @@
 ### Get all blogs
 GET http://localhost:3003/api/blogs
 
+### Create a user
+POST http://localhost:3003/api/users
+Content-Type: application/json
+
+{ "username": "testname", "name": "Test Tester", "password": "password123" }
+
+
 ### Add a blog
 POST http://localhost:3003/api/blogs
 Content-Type: application/json
