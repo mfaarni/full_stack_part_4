@@ -1,0 +1,13 @@
+### Get all blogs
+GET http://localhost:3003/api/blogs
+
+### Add a blog
+POST http://localhost:3003/api/blogs
+Content-Type: application/json
+
+{
+  "title": "Testiblogi",
+  "author": "Testi Testinen",
+  "url": "http://testi.org",
+  "likes": 67
+}
