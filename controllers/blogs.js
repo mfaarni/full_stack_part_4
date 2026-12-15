@@ -1,3 +1,4 @@
+const jwt = require('jsonwebtoken')
 const blogsRouter = require('express').Router()
 const Blog = require('../models/blog')
 const User = require('../models/user')
@@ -8,11 +9,16 @@ blogsRouter.get('/', async (request, response) => {
 })
 
 blogsRouter.post('/', async (request, response) => {
-  const user = await User.findOne({})
-  if (!user) {
-    return response.status(400).json({ error: 'no users exist, create a user first' })
+  const decodedToken = jwt.verify(request.token, process.env.SECRET)
+  if (!decodedToken.id) {
+    return response.status(401).json({ error: 'token invalid' })
   }
 
+  const user = await User.findById(decodedToken.id)
+    if (!user) {
+    return response.status(400).json({ error: 'UserId missing or not valid' })
+  }
+  
   const blog = new Blog({ ...request.body, user: user._id })
   const result = await blog.save()
 

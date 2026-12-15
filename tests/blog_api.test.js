@@ -51,12 +51,19 @@ describe('blogs are returned correctly', () => {
 })
 
 describe('addition of a new blog', () => {
+  let token = "token"
+
   beforeEach(async () => {
     await Blog.deleteMany({})
     await User.deleteMany({})
     await Blog.insertMany(initialBlogs)
     const passwordHash = await bcrypt.hash('sekret', 10)
     await new User({ username: 'testuser', name: 'Test User', passwordHash }).save()
+
+    const loginResponse = await api
+      .post('/api/login')
+      .send({ username: 'testuser', password: 'sekret' })
+    token = loginResponse.body.token
   })
 
   test('a valid blog can be added', async () => {
@@ -69,6 +76,7 @@ describe('addition of a new blog', () => {
 
     await api
       .post('/api/blogs')
+      .set('Authorization', `Bearer ${token}`)
       .send(newBlog)
       .expect(201)
       .expect('Content-Type', /application\/json/)
@@ -89,6 +97,7 @@ describe('addition of a new blog', () => {
 
     const response = await api
       .post('/api/blogs')
+      .set('Authorization', `Bearer ${token}`)
       .send(newBlog)
       .expect(201)
 

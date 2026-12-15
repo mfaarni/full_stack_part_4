@@ -8,9 +8,16 @@ Content-Type: application/json
 { "username": "testname", "name": "Test Tester", "password": "password123" }
 
 
-### Add a blog
+### Login
+POST http://localhost:3003/api/login
+Content-Type: application/json
+
+{ "username": "testname", "password": "password123" }
+
+### Add a blog (replace TOKEN with the token from login response)
 POST http://localhost:3003/api/blogs
 Content-Type: application/json
+Authorization: Bearer TOKEN
 
 {
   "title": "Testiblogi",
